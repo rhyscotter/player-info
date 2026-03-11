@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Player Info</title>
+
+  <style>
+    :root{
+      --bg:#050505;
+      --bg2:#0a0a0a;
+      --panel:rgba(255,255,255,.06);
+      --panel2:rgba(255,255,255,.03);
+      --border:rgba(255,255,255,.10);
+      --text:#ffffff;
+      --muted:rgba(255,255,255,.66);
+      --soft:rgba(255,255,255,.04);
+
+      --accent:#7B2EFF;
+      --accent2:#B266FF;
+      --clubGlow:rgba(123,46,255,.18);
+
+      --radius:22px;
+      --shadow:0 20px 70px rgba(0,0,0,.45);
+      --shadow2:0 10px 28px rgba(0,0,0,.28);
+    }
+
+    *{
+      box-sizing:border-box;
+      font-family:Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      letter-spacing:.04em;
+    }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:transparent;
+      color:var(--text);
+    }
+
+    body{
+      min-height:100vh;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(255,255,255,.06), transparent 60%),
+        radial-gradient(700px 450px at 100% 0%, var(--clubGlow), transparent 60%),
+        linear-gradient(180deg, #020202 0%, #060606 100%);
+      overflow-x:hidden;
+    }
+
+    .bg-lines{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:0;
+    }
+
+    .bg-lines::before,
+    .bg-lines::after,
+    .bg-lines .line-a,
+    .bg-lines .line-b{
+      content:"";
+      position:absolute;
+      width:135vw;
+      height:2px;
+      left:-15vw;
+      background:linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+      opacity:.22;
+      filter:blur(.4px);
+    }
+
+    .bg-lines::before{
+      top:16%;
+      transform:rotate(-6deg);
+      animation:glide1 10s linear infinite;
+    }
+
+    .bg-lines::after{
+      top:74%;
+      transform:rotate(5deg);
+      animation:glide2 13s linear infinite;
+    }
+
+    .bg-lines .line-a{
+      top:38%;
+      transform:rotate(-4deg);
+      animation:glide3 15s linear infinite;
+    }
+
+    .bg-lines .line-b{
+      top:56%;
+      transform:rotate(3deg);
+      animation:glide4 12s linear infinite;
+    }
+
+    @keyframes glide1{
+      0%{ transform:translateX(-8%) rotate(-6deg); opacity:.10; }
+      50%{ opacity:.28; }
+      100%{ transform:translateX(8%) rotate(-6deg); opacity:.10; }
+    }
+    @keyframes glide2{
+      0%{ transform:translateX(8%) rotate(5deg); opacity:.10; }
+      50%{ opacity:.26; }
+      100%{ transform:translateX(-8%) rotate(5deg); opacity:.10; }
+    }
+    @keyframes glide3{
+      0%{ transform:translateX(-5%) rotate(-4deg); opacity:.08; }
+      50%{ opacity:.22; }
+      100%{ transform:translateX(10%) rotate(-4deg); opacity:.08; }
+    }
+    @keyframes glide4{
+      0%{ transform:translateX(6%) rotate(3deg); opacity:.08; }
+      50%{ opacity:.20; }
+      100%{ transform:translateX(-10%) rotate(3deg); opacity:.08; }
+    }
+
+    @keyframes fadeUp{
+      from{
+        opacity:0;
+        transform:translateY(10px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .page{
+      position:relative;
+      z-index:2;
+      max-width:1280px;
+      margin:0 auto;
+      padding:24px;
+    }
+
+    .hero{
+      position:relative;
+      border:1px solid var(--border);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)),
+        radial-gradient(700px 240px at 0% 0%, var(--clubGlow), transparent 60%);
+      border-radius:28px;
+      padding:28px 24px 22px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      margin-bottom:18px;
+      animation:fadeUp .55s ease;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      right:-60px;
+      top:-50px;
+      width:220px;
+      height:220px;
+      background:radial-gradient(circle, var(--clubGlow), transparent 68%);
+      opacity:.75;
+      pointer-events:none;
+    }
+
+    .hero::after{
+      content:"";
+      position:absolute;
+      left:24px;
+      bottom:0;
+      width:240px;
+      height:3px;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow:0 0 18px var(--clubGlow);
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-size:12px;
+      text-transform:uppercase;
+      margin-bottom:10px;
+    }
+
+    .eyebrow .dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow:0 0 14px var(--clubGlow);
+      animation:pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot{
+      0%,100%{ transform:scale(1); opacity:.85; }
+      50%{ transform:scale(1.18); opacity:1; }
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(30px,4vw,48px);
+      line-height:1;
+      font-weight:900;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .sub{
+      margin-top:12px;
+      color:var(--muted);
+      max-width:860px;
+      font-size:14px;
+      line-height:1.6;
+      text-transform:uppercase;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:1fr auto auto;
+      gap:12px;
+      margin:18px 0 20px;
+      animation:fadeUp .7s ease;
+    }
+
+    .pill,
+    .ghostBtn{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, var(--panel), var(--panel2));
+      border-radius:18px;
+      box-shadow:var(--shadow2);
+      position:relative;
+      overflow:hidden;
+      min-height:56px;
+    }
+
+    .pill::after,
+    .ghostBtn::after{
+      content:"";
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:0;
+      height:2px;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      transition:width .28s ease;
+      box-shadow:0 0 12px var(--clubGlow);
+    }
+
+    .pill:hover::after,
+    .ghostBtn:hover::after{
+      width:100%;
+    }
+
+    .pill{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:0 16px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      white-space:nowrap;
+      text-transform:uppercase;
+    }
+
+    .ghostBtn{
+      padding:0 18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      color:var(--text);
+      font-size:14px;
+      font-weight:800;
+      text-transform:uppercase;
+      transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      user-select:none;
+    }
+
+    .ghostBtn:hover{
+      transform:translateY(-1px);
+      border-color:rgba(255,255,255,.18);
+      box-shadow:0 14px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.02) inset;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:18px;
+    }
+
+    .card{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.025));
+      border-radius:24px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+      animation:fadeUp .85s ease;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(125deg, transparent 0%, rgba(255,255,255,.025) 24%, transparent 45%);
+      pointer-events:none;
+    }
+
+    .cardTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+      position:relative;
+      z-index:2;
+    }
+
+    .cardTitle{
+      font-size:18px;
+      font-weight:900;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .cardMeta{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      text-transform:uppercase;
+    }
+
+    .profileWrap{
+      position:relative;
+      z-index:2;
+      display:grid;
+      grid-template-columns:160px 1fr;
+      gap:18px;
+      align-items:stretch;
+    }
+
+    .avatarPanel{
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)),
+        radial-gradient(circle at 30% 20%, var(--clubGlow), transparent 60%);
+      border-radius:22px;
+      min-height:220px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .avatarPanel::after{
+      content:"";
+      position:absolute;
+      inset:auto -40px -40px auto;
+      width:150px;
+      height:150px;
+      background:radial-gradient(circle, var(--clubGlow), transparent 70%);
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    .avatarCircle{
+      width:104px;
+      height:104px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      display:grid;
+      place-items:center;
+      font-size:38px;
+      color:#fff;
+      box-shadow:0 0 0 1px rgba(255,255,255,.03) inset, 0 0 18px var(--clubGlow);
+      position:relative;
+      z-index:2;
+    }
+
+    .details{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+
+    .playerName{
+      font-size:32px;
+      line-height:1;
+      margin:0 0 10px;
+      text-transform:uppercase;
+      position:relative;
+      z-index:2;
+    }
+
+    .playerLine{
+      width:110px;
+      height:3px;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--accent), transparent);
+      box-shadow:0 0 12px var(--clubGlow);
+      margin-bottom:14px;
+      position:relative;
+      z-index:2;
+    }
+
+    .pillRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      position:relative;
+      z-index:2;
+    }
+
+    .metaPill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      min-height:32px;
+      padding:0 11px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.09);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:11px;
+      font-weight:800;
+      text-transform:uppercase;
+    }
+
+    .infoGrid{
+      position:relative;
+      z-index:2;
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+
+    .infoItem{
+      border:1px solid rgba(255,255,255,.09);
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025));
+      border-radius:18px;
+      padding:14px;
+      min-height:92px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .infoItem::after{
+      content:"";
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:0;
+      height:2px;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      transition:width .25s ease;
+      box-shadow:0 0 12px var(--clubGlow);
+    }
+
+    .infoItem:hover::after{
+      width:100%;
+    }
+
+    .infoLabel{
+      color:var(--muted);
+      font-size:11px;
+      margin-bottom:8px;
+      text-transform:uppercase;
+    }
+
+    .infoValue{
+      color:#fff;
+      font-size:20px;
+      line-height:1.15;
+      text-transform:uppercase;
+      word-break:break-word;
+    }
+
+    .summaryText{
+      position:relative;
+      z-index:2;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.7;
+      text-transform:uppercase;
+      min-height:120px;
+    }
+
+    .empty,
+    .loading,
+    .error{
+      border:1px dashed rgba(255,255,255,.14);
+      border-radius:20px;
+      padding:28px 18px;
+      text-align:center;
+      color:var(--muted);
+      background:rgba(255,255,255,.02);
+      text-transform:uppercase;
+    }
+
+    .loading strong,
+    .error strong,
+    .empty strong{
+      display:block;
+      color:#fff;
+      margin-bottom:8px;
+      font-size:16px;
+      text-transform:uppercase;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    @media (max-width: 980px){
+      .layout{
+        grid-template-columns:1fr;
+      }
+      .toolbar{
+        grid-template-columns:1fr 1fr;
+      }
+      .profileWrap{
+        grid-template-columns:1fr;
+      }
+      .avatarPanel{
+        min-height:160px;
+      }
+    }
+
+    @media (max-width: 640px){
+      .page{ padding:14px; }
+      .hero{ padding:22px 16px 18px; border-radius:24px; }
+      .card{ padding:14px; border-radius:20px; }
+      .toolbar{ grid-template-columns:1fr; }
+      .pill, .ghostBtn{ min-height:52px; }
+      h1{ font-size:34px; }
+      .infoGrid{ grid-template-columns:1fr; }
+      .playerName{ font-size:26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-lines">
+    <div class="line-a"></div>
+    <div class="line-b"></div>
+  </div>
+
+  <div class="page">
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="dot"></span>
+        <span>Player Profile</span>
+      </div>
+      <h1 id="pageTitle">Player Info</h1>
+      <div class="sub" id="pageSub">
+        Review player details and key information.
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="pill"><span id="topPill">Profile View</span></div>
+      <div class="ghostBtn" id="backBtn">Back To Roster</div>
+      <div class="ghostBtn" id="refreshBtn">Refresh Player</div>
+    </div>
+
+    <div id="stateLoading" class="loading">
+      <strong>Loading player</strong>
+      Waiting for Wix data...
+    </div>
+
+    <div id="stateError" class="error hidden">
+      <strong>Unable to load player</strong>
+    </div>
+
+    <div id="mainContent" class="layout hidden">
+      <section class="card">
+        <div class="cardTop">
+          <div class="cardTitle">Player Overview</div>
+          <div class="cardMeta" id="overviewMeta">Live Profile</div>
+        </div>
+
+        <div class="profileWrap">
+          <div class="avatarPanel">
+            <div class="avatarCircle" id="avatarCircle">PL</div>
+          </div>
+
+          <div class="details">
+            <h2 class="playerName" id="playerName">Unnamed Player</h2>
+            <div class="playerLine"></div>
+
+            <div class="pillRow" id="overviewPills">
+              <div class="metaPill">No Data</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardTop">
+          <div class="cardTitle">Summary</div>
+          <div class="cardMeta" id="summaryMeta">Player Snapshot</div>
+        </div>
+
+        <div class="summaryText" id="summaryText">
+          Player information will appear here once the profile is loaded.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardTop">
+          <div class="cardTitle">Profile Details</div>
+          <div class="cardMeta" id="detailsMeta">Core Data</div>
+        </div>
+
+        <div class="infoGrid" id="infoGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="cardTop">
+          <div class="cardTitle">Additional Information</div>
+          <div class="cardMeta" id="extraMeta">Extended Data</div>
+        </div>
+
+        <div class="infoGrid" id="extraGrid"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      clubSlug: "default",
+      theme: {},
+      coach: null,
+      team: null,
+      player: null
+    };
+
+    const els = {
+      pageTitle: document.getElementById("pageTitle"),
+      pageSub: document.getElementById("pageSub"),
+      topPill: document.getElementById("topPill"),
+      backBtn: document.getElementById("backBtn"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      stateLoading: document.getElementById("stateLoading"),
+      stateError: document.getElementById("stateError"),
+      mainContent: document.getElementById("mainContent"),
+      overviewMeta: document.getElementById("overviewMeta"),
+      playerName: document.getElementById("playerName"),
+      avatarCircle: document.getElementById("avatarCircle"),
+      overviewPills: document.getElementById("overviewPills"),
+      summaryMeta: document.getElementById("summaryMeta"),
+      summaryText: document.getElementById("summaryText"),
+      detailsMeta: document.getElementById("detailsMeta"),
+      infoGrid: document.getElementById("infoGrid"),
+      extraMeta: document.getElementById("extraMeta"),
+      extraGrid: document.getElementById("extraGrid")
+    };
+
+    function norm(v){ return String(v ?? "").trim(); }
+    function lower(v){ return norm(v).toLowerCase(); }
+
+    function normalizeColor(input){
+      let c = norm(input).replace(/[;,]+$/g, "").trim();
+      if (!c) return "";
+      const hex = c.replace("#", "");
+      if (/^[0-9a-fA-F]{6}$/.test(hex)) return "#" + hex.toUpperCase();
+      if (/^rgba?\(/i.test(c)) return c;
+      if (/^[a-zA-Z]+$/.test(c)) return c;
+      return "";
+    }
+
+    function hexToRgba(hex, alpha = 0.18){
+      const clean = String(hex || "").replace("#", "").trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(123,46,255,${alpha})`;
+      const r = parseInt(clean.slice(0,2), 16);
+      const g = parseInt(clean.slice(2,4), 16);
+      const b = parseInt(clean.slice(4,6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function applyTheme(theme = {}){
+      const accent =
+        normalizeColor(theme.accent) ||
+        normalizeColor(theme.primary) ||
+        "#7B2EFF";
+
+      const accent2 =
+        normalizeColor(theme.accent2) ||
+        normalizeColor(theme.secondary) ||
+        "#B266FF";
+
+      const glow = theme.clubGlow || hexToRgba(accent, 0.20);
+
+      const root = document.documentElement;
+      root.style.setProperty("--accent", accent);
+      root.style.setProperty("--accent2", accent2);
+      root.style.setProperty("--clubGlow", glow);
+    }
+
+    function initials(name){
+      const parts = norm(name).split(/\s+/).filter(Boolean);
+      if (!parts.length) return "PL";
+      if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function setView(mode){
+      els.stateLoading.classList.toggle("hidden", mode !== "loading");
+      els.stateError.classList.toggle("hidden", mode !== "error");
+      els.mainContent.classList.toggle("hidden", mode !== "content");
+    }
+
+    function mapTeam(team){
+      return {
+        _id: norm(team?._id || team?.id || team?.teamId),
+        teamId: norm(team?.teamId || team?._id || team?.id),
+        title:
+          norm(team?.teamName) ||
+          norm(team?.title) ||
+          norm(team?.name) ||
+          "Untitled Team",
+        ageGroup: norm(team?.ageGroup || team?.age || team?.group || ""),
+        season: norm(team?.season || ""),
+        gender: norm(team?.gender || ""),
+        level: norm(team?.level || team?.division || ""),
+        raw: team || {}
+      };
+    }
+
+    function mapPlayer(player){
+      return {
+        _id: norm(player?._id || player?.id || player?.playerId),
+        playerId: norm(player?.playerId || player?._id || player?.id),
+        name:
+          norm(player?.playerName) ||
+          norm(player?.fullName) ||
+          norm(`${player?.firstName || ""} ${player?.lastName || ""}`) ||
+          norm(player?.name) ||
+          "Unnamed Player",
+        firstName: norm(player?.firstName || ""),
+        lastName: norm(player?.lastName || ""),
+        teamId: norm(player?.teamId || ""),
+        jersey: norm(player?.jerseyNumber || player?.number || ""),
+        position: norm(player?.position || ""),
+        birthYear: norm(player?.birthYear || player?.gradYear || ""),
+        age: norm(player?.age || ""),
+        foot: norm(player?.preferredFoot || player?.foot || ""),
+        email: norm(player?.email || ""),
+        parentName: norm(player?.parentName || ""),
+        parentEmail: norm(player?.parentEmail || ""),
+        phone: norm(player?.phone || player?.parentPhone || ""),
+        school: norm(player?.school || ""),
+        graduationYear: norm(player?.graduationYear || player?.gradYear || ""),
+        notes: norm(player?.notes || player?.playerNotes || ""),
+        raw: player || {}
+      };
+    }
+
+    function buildInfoItems(player, team){
+      return [
+        ["Player Name", player.name],
+        ["Player ID", player.playerId],
+        ["Team", team?.title || player.teamId || ""],
+        ["Team ID", team?.teamId || player.teamId || ""],
+        ["Position", player.position],
+        ["Jersey", player.jersey],
+        ["Birth Year", player.birthYear],
+        ["Age", player.age]
+      ];
+    }
+
+    function buildExtraItems(player){
+      const raw = player.raw || {};
+
+      return [
+        ["Preferred Foot", player.foot],
+        ["Email", player.email],
+        ["Parent Name", player.parentName],
+        ["Parent Email", player.parentEmail],
+        ["Phone", player.phone],
+        ["School", player.school],
+        ["Graduation Year", player.graduationYear],
+        ["Notes", player.notes || norm(raw.notes || raw.playerNotes || raw.comment || raw.comments)]
+      ];
+    }
+
+    function renderGrid(container, items){
+      const usable = (items || []).filter(item => norm(item[1]));
+      if (!usable.length) {
+        container.innerHTML = `
+          <div class="infoItem">
+            <div class="infoLabel">Status</div>
+            <div class="infoValue">No Data</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = usable.map(([label, value]) => `
+        <div class="infoItem">
+          <div class="infoLabel">${escapeHtml(label)}</div>
+          <div class="infoValue">${escapeHtml(value)}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildSummary(player, team, coachName){
+      const parts = [];
+
+      if (player.name) parts.push(`${player.name} PROFILE`);
+      if (team?.title) parts.push(`TEAM ${team.title}`);
+      if (player.position) parts.push(`POSITION ${player.position}`);
+      if (player.jersey) parts.push(`JERSEY ${player.jersey}`);
+      if (player.birthYear) parts.push(`BIRTH YEAR ${player.birthYear}`);
+      if (coachName) parts.push(`VISIBLE TO ${coachName}`);
+
+      return parts.join(" · ");
+    }
+
+    function renderPlayer(){
+      const player = state.player;
+      const team = state.team;
+      const coachName =
+        norm(state.coach?.name) ||
+        norm(state.coach?.fullName) ||
+        "Coach";
+
+      if (!player) {
+        setView("error");
+        return;
+      }
+
+      const title = player.name || "Player Info";
+      els.pageTitle.textContent = title;
+      els.pageSub.textContent = `Review player details for ${coachName}.`;
+
+      els.topPill.textContent = team?.title ? `${team.title} Profile` : "Player Profile";
+      els.overviewMeta.textContent = player.playerId ? `ID ${player.playerId}` : "Live Profile";
+      els.playerName.textContent = player.name || "Unnamed Player";
+      els.avatarCircle.textContent = initials(player.name);
+      els.summaryMeta.textContent = team?.title ? `${team.title} Snapshot` : "Player Snapshot";
+      els.detailsMeta.textContent = team?.title ? `${team.title} Core Data` : "Core Data";
+      els.extraMeta.textContent = "Extended Data";
+
+      const overviewPills = [
+        team?.title,
+        player.position,
+        player.jersey ? `#${player.jersey}` : "",
+        player.birthYear,
+        player.foot
+      ].filter(Boolean);
+
+      els.overviewPills.innerHTML = overviewPills.length
+        ? overviewPills.map(v => `<div class="metaPill">${escapeHtml(v)}</div>`).join("")
+        : `<div class="metaPill">No Data</div>`;
+
+      els.summaryText.textContent = buildSummary(player, team, coachName);
+
+      renderGrid(els.infoGrid, buildInfoItems(player, team));
+      renderGrid(els.extraGrid, buildExtraItems(player));
+
+      setView("content");
+    }
+
+    function goBack(){
+      window.parent.postMessage({
+        type: "BACK_TO_ROSTER",
+        clubSlug: state.clubSlug || "default",
+        teamId: state.team?.teamId || state.player?.teamId || ""
+      }, "*");
+    }
+
+    function requestData(){
+      window.parent.postMessage({ type: "PLAYER_INFO_READY" }, "*");
+      window.parent.postMessage({ type: "REQUEST_PLAYER_INFO_DATA" }, "*");
+    }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data || {};
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "LOAD_PLAYER_INFO" || data.type === "PLAYER_INFO_DATA") {
+        state.clubSlug = data.clubSlug || state.clubSlug || "default";
+        state.theme = data.theme || {};
+        state.coach = data.coach || null;
+        state.team = mapTeam(data.team || {});
+        state.player = mapPlayer(data.player || {});
+
+        applyTheme(state.theme);
+        renderPlayer();
+        return;
+      }
+
+      if (data.type === "APPLY_THEME") {
+        state.theme = data.theme || {};
+        applyTheme(state.theme);
+        return;
+      }
+    });
+
+    els.backBtn.addEventListener("click", goBack);
+
+    els.refreshBtn.addEventListener("click", () => {
+      setView("loading");
+      requestData();
+    });
+
+    applyTheme({});
+    setView("loading");
+    requestData();
+
+    setTimeout(() => {
+      if (!state.player) setView("error");
+    }, 2200);
+  </script>
+</body>
+</html>
