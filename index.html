@@ -378,6 +378,14 @@
       box-shadow:0 0 0 1px rgba(255,255,255,.03) inset, 0 0 18px var(--clubGlow);
       position:relative;
       z-index:2;
+      overflow:hidden;
+    }
+
+    .avatarCircle img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
     }
 
     .details{
@@ -715,6 +723,17 @@
         .replace(/'/g, "&#039;");
     }
 
+    function formatDate(value){
+      if (!value) return "";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return norm(value);
+
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${mm}/${dd}/${yyyy}`;
+    }
+
     function setView(mode){
       els.stateLoading.classList.toggle("hidden", mode !== "loading");
       els.stateError.classList.toggle("hidden", mode !== "error");
@@ -752,6 +771,8 @@
         lastName: norm(player?.lastName || ""),
         teamId: norm(player?.teamId || ""),
         jersey: norm(player?.jerseyNumber || player?.number || ""),
+        dob: formatDate(player?.dob || ""),
+        profilePhoto: norm(player?.profilePhoto || ""),
         position: norm(player?.position || ""),
         birthYear: norm(player?.birthYear || player?.gradYear || ""),
         age: norm(player?.age || ""),
@@ -775,7 +796,7 @@
         ["Team ID", team?.teamId || player.teamId || ""],
         ["Position", player.position],
         ["Jersey", player.jersey],
-        ["Birth Year", player.birthYear],
+        ["Date Of Birth", player.dob],
         ["Age", player.age]
       ];
     }
@@ -822,10 +843,18 @@
       if (team?.title) parts.push(`TEAM ${team.title}`);
       if (player.position) parts.push(`POSITION ${player.position}`);
       if (player.jersey) parts.push(`JERSEY ${player.jersey}`);
-      if (player.birthYear) parts.push(`BIRTH YEAR ${player.birthYear}`);
+      if (player.dob) parts.push(`DOB ${player.dob}`);
       if (coachName) parts.push(`VISIBLE TO ${coachName}`);
 
       return parts.join(" · ");
+    }
+
+    function renderProfilePhoto(player){
+      if (player.profilePhoto) {
+        els.avatarCircle.innerHTML = `<img src="${escapeHtml(player.profilePhoto)}" alt="${escapeHtml(player.name || "Player")}" />`;
+      } else {
+        els.avatarCircle.textContent = initials(player.name);
+      }
     }
 
     function renderPlayer(){
@@ -848,7 +877,7 @@
       els.topPill.textContent = team?.title ? `${team.title} Profile` : "Player Profile";
       els.overviewMeta.textContent = player.playerId ? `ID ${player.playerId}` : "Live Profile";
       els.playerName.textContent = player.name || "Unnamed Player";
-      els.avatarCircle.textContent = initials(player.name);
+      renderProfilePhoto(player);
       els.summaryMeta.textContent = team?.title ? `${team.title} Snapshot` : "Player Snapshot";
       els.detailsMeta.textContent = team?.title ? `${team.title} Core Data` : "Core Data";
       els.extraMeta.textContent = "Extended Data";
@@ -857,7 +886,7 @@
         team?.title,
         player.position,
         player.jersey ? `#${player.jersey}` : "",
-        player.birthYear,
+        player.dob ? `DOB ${player.dob}` : "",
         player.foot
       ].filter(Boolean);
 
